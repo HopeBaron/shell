@@ -137,7 +137,8 @@ Item {
     Toasts.Toasts {
         id: toasts
 
-        anchors.bottom: sidebar.visible ? parent.bottom : utilities.top
+        // Top right, just under the notifications, so they stay clear of the chat input at the bottom.
+        anchors.top: notifications.bottom
         anchors.right: sidebar.left
         anchors.margins: Tokens.padding.medium
     }
