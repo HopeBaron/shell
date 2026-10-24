@@ -70,7 +70,8 @@ ListView {
     highlightRangeMode: ListView.NoHighlightRange
 
     model: ScriptModel {
-        values: Clipboard.query(root.search.text)
+        // Matches stay in history order (pins first, then newest first), not ranked by how well they match.
+        values: Clipboard.query(root.search.text).sort((a, b) => a.order - b.order)
         onValuesChanged: {
             root.currentIndex = 0;
             root.previousIndex = 0;
