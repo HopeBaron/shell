@@ -10,6 +10,7 @@ import qs.components.containers
 import qs.components.widgets
 import qs.services
 import qs.modules.utilities as Utilities
+import qs.modules.utilities.toasts as Toasts
 
 Item {
     id: root
@@ -26,14 +27,18 @@ Item {
     anchors.right: parent.right
 
     implicitWidth: Tokens.sizes.notifs.width
+    // Toasts (status messages such as a layout change) are the top of the same stack as the notifications.
+    readonly property real toastsHeight: Math.max(0, toasts.implicitHeight)
+
     implicitHeight: {
         const count = list.count;
-        if (count === 0)
+        if (count === 0 && toastsHeight === 0)
             return 0;
 
-        let height = (count - 1) * Tokens.spacing.medium;
+        let height = Math.max(0, count - 1) * Tokens.spacing.medium;
         for (let i = 0; i < count; i++)
             height += (list.itemAtIndex(i) as NotifWrapper)?.nonAnimHeight ?? 0;
+        height += toastsHeight + (toastsHeight > 0 && count > 0 ? Tokens.spacing.medium : 0);
 
         if (screenState.osd) {
             const h = osdPanel.y - clampedPadding;
@@ -56,7 +61,7 @@ Item {
         return Math.min(((QsWindow.window as QsWindow)?.screen?.height ?? 0) + padding - clampedPadding * 2 - Config.border.thickness, height + padding + clampedPadding);
     }
 
-    ClippingWrapperRectangle {
+    ClippingRectangle {
         anchors.fill: parent
         anchors.margins: root.padding
         anchors.topMargin: root.clampedPadding
@@ -65,6 +70,15 @@ Item {
         color: "transparent"
         radius: Tokens.rounding.large
 
+        Toasts.Toasts {
+            id: toasts
+
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            height: implicitHeight
+        }
+
         StyledListView {
             id: list
 
@@ -72,7 +86,11 @@ Item {
                 values: Notifs.popups.filter(n => !n.closed)
             }
 
-            anchors.fill: parent
+            anchors.top: toasts.bottom
+            anchors.topMargin: root.toastsHeight > 0 && list.count > 0 ? Tokens.spacing.medium : 0
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
 
             orientation: Qt.Vertical
             spacing: 0
