@@ -168,13 +168,13 @@ Loader {
                 spacing: Tokens.spacing.medium
 
                 StyledText {
-                    text: Tr.tr("Delete recording?")
+                    text: Tr.tr("Delete file?")
                     font: Tokens.font.body.large
                 }
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Tr.tr("Recording '%1' will be permanently deleted.").arg(deleteConfirmation.path)
+                    text: Tr.tr("'%1' will be permanently deleted.").arg(deleteConfirmation.path)
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     wrapMode: Text.WrapAtWordBoundaryOrAnywhere

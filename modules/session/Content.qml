@@ -20,23 +20,22 @@ Column {
     spacing: Tokens.spacing.large
 
     SessionButton {
+        id: lock
+
+        icon: Config.session.icons.lock
+        command: Config.session.commands.lock
+
+        KeyNavigation.down: logout
+    }
+
+    SessionButton {
         id: logout
 
         icon: Config.session.icons.logout
         command: Config.session.commands.logout
 
+        KeyNavigation.up: lock
         KeyNavigation.down: shutdown
-
-        Component.onCompleted: forceActiveFocus()
-
-        Connections {
-            function onLauncherChanged(): void {
-                if (!root.screenState.launcher)
-                    logout.forceActiveFocus();
-            }
-
-            target: root.screenState
-        }
     }
 
     SessionButton {
@@ -46,7 +45,7 @@ Column {
         command: Config.session.commands.shutdown
 
         KeyNavigation.up: logout
-        KeyNavigation.down: hibernate
+        KeyNavigation.down: sleep
     }
 
     Loader {
@@ -66,12 +65,22 @@ Column {
     }
 
     SessionButton {
+        id: sleep
+
+        icon: Config.session.icons.sleep
+        command: Config.session.commands.sleep
+
+        KeyNavigation.up: shutdown
+        KeyNavigation.down: hibernate
+    }
+
+    SessionButton {
         id: hibernate
 
         icon: Config.session.icons.hibernate
         command: Config.session.commands.hibernate
 
-        KeyNavigation.up: shutdown
+        KeyNavigation.up: sleep
         KeyNavigation.down: reboot
     }
 

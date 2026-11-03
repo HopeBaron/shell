@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Caelestia.Components
 import Caelestia.Config
 import Caelestia.I18n
@@ -15,6 +16,9 @@ StyledRect {
 
     required property var props
     required property ScreenState screenState
+    // A recording in progress always shows the recorder, whatever mode was picked
+    readonly property bool shotMode: root.props.captureMode === "shot" && !Recorder.running
+    property list<string> shotCommand
     readonly property real nonAnimHeight: btnLayout.implicitHeight + listOrControls.implicitHeight + layout.spacing + layout.anchors.margins * 2
 
     implicitHeight: layout.implicitHeight + layout.anchors.margins * 2
@@ -24,6 +28,21 @@ StyledRect {
 
     Ref {
         service: Recorder
+    }
+
+    // Lets the panel slide away first so it is not in the capture
+    Timer {
+        id: shotTimer
+
+        interval: Tokens.anim.durations.expressiveDefaultSpatial
+        onTriggered: Quickshell.execDetached(root.shotCommand)
+    }
+
+    function screenshot(args: list<string>): void {
+        root.screenState.utilities = false;
+        root.screenState.sidebar = false;
+        root.shotCommand = ["caelestia", "screenshot", ...args];
+        shotTimer.restart();
     }
 
     ColumnLayout {
@@ -48,12 +67,19 @@ StyledRect {
                 radius: Tokens.rounding.full
                 color: Recorder.running ? Colours.palette.m3secondary : Colours.palette.m3secondaryContainer
 
+                StateLayer {
+                    disabled: Recorder.running
+                    color: Colours.palette.m3onSecondaryContainer
+                    onClicked: root.props.captureMode = root.shotMode ? "record" : "shot"
+                }
+
                 MaterialIcon {
                     id: icon
 
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 1
-                    text: "screen_record"
+                    animate: true
+                    text: root.shotMode ? "photo_camera" : "screen_record"
                     color: Recorder.running ? Colours.palette.m3onSecondary : Colours.palette.m3onSecondaryContainer
                     fontStyle: Tokens.font.icon.large
                 }
@@ -65,7 +91,7 @@ StyledRect {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Tr.tr("Screen recorder")
+                    text: root.shotMode ? Tr.tr("Screenshot") : Tr.tr("Recorder")
                     font: Tokens.font.body.medium
                     elide: Text.ElideRight
                 }
@@ -81,6 +107,35 @@ StyledRect {
             }
 
             SplitButton {
+                visible: root.shotMode
+
+                active: menuItems.find(m => root.props.screenshotMode === m.icon + m.text) ?? menuItems[0]
+                menu.onItemSelected: item => root.props.screenshotMode = item.icon + item.text
+
+                menuItems: [
+                    MenuItem {
+                        icon: "screenshot_region"
+                        text: Tr.tr("Screenshot region")
+                        activeText: Tr.trCtx("Region", "screenshot mode")
+                        onClicked: root.screenshot(["-r"])
+                    },
+                    MenuItem {
+                        icon: "ac_unit"
+                        text: Tr.tr("Screenshot region, frozen")
+                        activeText: Tr.trCtx("Freeze", "screenshot mode")
+                        onClicked: root.screenshot(["-r", "-f"])
+                    },
+                    MenuItem {
+                        icon: "fullscreen"
+                        text: Tr.tr("Screenshot fullscreen")
+                        activeText: Tr.trCtx("Fullscreen", "screenshot mode")
+                        onClicked: root.screenshot([])
+                    }
+                ]
+            }
+
+            SplitButton {
+                visible: !root.shotMode
                 disabled: Recorder.running
 
                 active: menuItems.find(m => root.props.recordingMode === m.icon + m.text) ?? menuItems[0]
@@ -118,12 +173,12 @@ StyledRect {
         Loader {
             id: listOrControls
 
-            property bool running: Recorder.running
+            property string view: Recorder.running ? "controls" : root.shotMode ? "shots" : "list"
 
             asynchronous: true
             Layout.fillWidth: true
             Layout.preferredHeight: implicitHeight
-            sourceComponent: running ? recordingControls : recordingList
+            sourceComponent: view === "controls" ? recordingControls : view === "shots" ? screenshotList : recordingList
             clip: Layout.preferredHeight < implicitHeight
 
             Behavior on Layout.preferredHeight {
@@ -134,7 +189,7 @@ StyledRect {
                 Anim {}
             }
 
-            Behavior on running {
+            Behavior on view {
                 SequentialAnimation {
                     Anim {
                         target: listOrControls
@@ -175,6 +230,16 @@ StyledRect {
         id: recordingList
 
         RecordingList {
+            props: root.props
+            screenState: root.screenState
+        }
+    }
+
+    Component {
+        id: screenshotList
+
+        RecordingList {
+            screenshots: true
             props: root.props
             screenState: root.screenState
         }

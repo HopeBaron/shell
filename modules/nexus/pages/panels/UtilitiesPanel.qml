@@ -66,7 +66,7 @@ PageBase {
         }
 
         ToggleRow {
-            text: Tr.tr("Screen recorder")
+            text: Tr.tr("Recorder")
             subtext: Tr.tr("Show the screen recorder card")
             checked: Config.utilities.cards.recorder
             onToggled: GlobalConfig.utilities.cards.recorder = checked

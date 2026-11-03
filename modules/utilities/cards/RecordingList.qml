@@ -18,6 +18,7 @@ ColumnLayout {
 
     required property var props
     required property ScreenState screenState
+    property bool screenshots
 
     spacing: 0
 
@@ -39,7 +40,7 @@ ColumnLayout {
             StyledText {
                 Layout.alignment: Qt.AlignVCenter
                 Layout.fillWidth: true
-                text: Tr.tr("Recordings")
+                text: root.screenshots ? Tr.tr("Screenshots") : Tr.tr("Recordings")
                 font: Tokens.font.body.medium
             }
 
@@ -56,8 +57,8 @@ ColumnLayout {
         id: list
 
         model: FileSystemModel {
-            path: Paths.recsdir
-            nameFilters: ["recording_*.mp4"]
+            path: root.screenshots ? Paths.screenshotsdir : Paths.recsdir
+            nameFilters: root.screenshots ? ["*.png"] : ["recording_*.mp4"]
             sortReverse: true
         }
 
@@ -88,24 +89,26 @@ ColumnLayout {
                 Layout.rightMargin: Tokens.spacing.extraSmall
                 text: {
                     const time = recording.baseName;
-                    const matches = time.match(/^recording_(\d{4})(\d{2})(\d{2})_(\d{2})-(\d{2})-(\d{2})/);
+                    // recording_20260101_12-30-00, 20260101123000 and swappy-20260101_123000 all match
+                    const matches = time.match(/(\d{4})(\d{2})(\d{2})_?(\d{2})-?(\d{2})-?(\d{2})/);
                     if (!matches)
                         return time;
                     const date = new Date(...matches.slice(1));
                     date.setMonth(date.getMonth() - 1); // Woe (months start from 0)
-                    return Tr.tr("Recording at %1").arg(Qt.formatDateTime(date, Qt.locale()));
+                    const when = Qt.formatDateTime(date, Qt.locale());
+                    return root.screenshots ? Tr.tr("Screenshot at %1").arg(when) : Tr.tr("Recording at %1").arg(when);
                 }
                 color: Colours.palette.m3onSurfaceVariant
                 elide: Text.ElideRight
             }
 
             IconButton {
-                icon: "play_arrow"
+                icon: root.screenshots ? "image" : "play_arrow"
                 type: IconButton.Text
                 onClicked: {
                     root.screenState.utilities = false;
                     root.screenState.sidebar = false;
-                    Quickshell.execDetached([...GlobalConfig.general.apps.playback, recording.modelData.path]);
+                    Quickshell.execDetached([...(root.screenshots ? ["xdg-open"] : GlobalConfig.general.apps.playback), recording.modelData.path]);
                 }
             }
 
@@ -219,7 +222,7 @@ ColumnLayout {
                     }
 
                     StyledText {
-                        text: Tr.tr("No recordings found")
+                        text: root.screenshots ? Tr.tr("No screenshots found") : Tr.tr("No recordings found")
                         color: Colours.palette.m3outline
                     }
                 }

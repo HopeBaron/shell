@@ -855,14 +855,18 @@ For example, to automatically hide the bar on the monitor named `DP-1`:
         "dragThreshold": 30,
         "vimKeybinds": false,
         "icons": {
+            "lock": "lock",
             "logout": "logout",
             "shutdown": "power_settings_new",
+            "sleep": "bedtime",
             "hibernate": "downloading",
             "reboot": "cached"
         },
         "commands": {
+            "lock": ["loginctl", "lock-session"],
             "logout": ["logout"],
             "shutdown": ["poweroff"],
+            "sleep": ["suspend-then-hibernate"],
             "hibernate": ["hibernate"],
             "reboot": ["reboot"]
         }

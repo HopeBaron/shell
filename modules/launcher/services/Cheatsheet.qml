@@ -91,7 +91,7 @@ Searcher {
         },
         Key {
             section: "Core"
-            keys: "Super+Alt+F"
+            keys: "Super+Shift+F"
             name: "Maximize with borders"
             run: "hl.dsp.window.fullscreen({ mode = \"maximized\" })"
             icon: "keyboard"
@@ -115,13 +115,6 @@ Searcher {
             keys: "Super+L"
             name: "Lock"
             run: "hl.dsp.global(\"caelestia:lock\")"
-            icon: "keyboard"
-        },
-        Key {
-            section: "Core"
-            keys: "Super+Shift+L"
-            name: "Sleep"
-            run: "hl.dsp.exec_cmd(require(\"variables\").sleepGestureCmd)"
             icon: "keyboard"
         },
         Key {
@@ -184,13 +177,13 @@ Searcher {
         },
         Key {
             section: "Windows"
-            keys: "Super+Z + drag"
+            keys: "Super+LMB drag"
             name: "Move window"
             icon: "web_asset"
         },
         Key {
             section: "Windows"
-            keys: "Super+X + drag"
+            keys: "Super+RMB drag"
             name: "Resize window"
             icon: "web_asset"
         },
@@ -240,14 +233,14 @@ Searcher {
         },
         Key {
             section: "GROUPS (tabs)"
-            keys: "Super+,"
+            keys: "Super+G"
             name: "Toggle group"
             run: "hl.dsp.group.toggle()"
             icon: "tab"
         },
         Key {
             section: "GROUPS (tabs)"
-            keys: "Super+Shift+,"
+            keys: "Super+Shift+G"
             name: "Lock group"
             run: "hl.dsp.group.lock_active()"
             icon: "tab"
@@ -313,48 +306,6 @@ Searcher {
             keys: "Print"
             name: "Screenshot"
             run: "hl.dsp.exec_cmd(\"caelestia screenshot\")"
-            icon: "screenshot_region"
-        },
-        Key {
-            section: "Capture / Clipboard / Media"
-            keys: "Super+Shift+S"
-            name: "Freeze-frame screenshot"
-            run: "hl.dsp.global(\"caelestia:screenshotFreeze\")"
-            icon: "screenshot_region"
-        },
-        Key {
-            section: "Capture / Clipboard / Media"
-            keys: "Super+Shift+Alt+S"
-            name: "Region screenshot"
-            run: "hl.dsp.global(\"caelestia:screenshot\")"
-            icon: "screenshot_region"
-        },
-        Key {
-            section: "Capture / Clipboard / Media"
-            keys: "Ctrl+Alt+R"
-            name: "Record"
-            run: "hl.dsp.exec_cmd(\"caelestia record\")"
-            icon: "screenshot_region"
-        },
-        Key {
-            section: "Capture / Clipboard / Media"
-            keys: "Super+Alt+R"
-            name: "Record with sound"
-            run: "hl.dsp.exec_cmd(\"caelestia record -s\")"
-            icon: "screenshot_region"
-        },
-        Key {
-            section: "Capture / Clipboard / Media"
-            keys: "Super+Shift+Alt+R"
-            name: "Record a region"
-            run: "hl.dsp.exec_cmd(\"caelestia record -r\")"
-            icon: "screenshot_region"
-        },
-        Key {
-            section: "Capture / Clipboard / Media"
-            keys: "Super+Shift+C"
-            name: "Color picker"
-            run: "hl.dsp.exec_cmd(\"hyprpicker -a\")"
             icon: "screenshot_region"
         },
         Key {
