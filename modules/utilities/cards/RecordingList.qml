@@ -95,8 +95,10 @@ ColumnLayout {
                         return time;
                     const date = new Date(...matches.slice(1));
                     date.setMonth(date.getMonth() - 1); // Woe (months start from 0)
-                    const when = Qt.formatDateTime(date, Qt.locale());
-                    return root.screenshots ? Tr.tr("Screenshot at %1").arg(when) : Tr.tr("Recording at %1").arg(when);
+                    const dateStr = date.toLocaleDateString(Qt.locale(), Locale.ShortFormat);
+                    const timeStr = Tr.formatDateTime(date, Units.twelveHourClock ? "h:mm a" : "hh:mm");
+                    // TRANSLATORS: %1 = date, %2 = time
+                    return root.screenshots ? Tr.tr("Screenshot at %1 %2").arg(dateStr).arg(timeStr) : Tr.tr("Recording at %1 %2").arg(dateStr).arg(timeStr);
                 }
                 color: Colours.palette.m3onSurfaceVariant
                 elide: Text.ElideRight
