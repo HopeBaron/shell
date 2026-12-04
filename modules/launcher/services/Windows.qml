@@ -27,7 +27,7 @@ Searcher {
     }
 
     function focusWindow(address: string): void {
-        Hypr.dispatch(Hypr.usingLua ? `hl.dsp.focus({ window = "address:0x${address}" })` : `focuswindow address:0x${address}`);
+        Hypr.dispatch(`hl.dsp.focus({ window = "address:0x${address}" })`);
     }
 
     // Closed without picking anything: put things back.
@@ -51,11 +51,8 @@ Searcher {
         required property HyprlandToplevel modelData
         readonly property string title: modelData.title || modelData.lastIpcObject?.title || ""
         readonly property string appClass: modelData.lastIpcObject?.class ?? ""
-        readonly property string workspace: {
-            const name = modelData.workspace?.name ?? "";
-            return name.startsWith("special:") ? name.slice(8) : name;
-        }
-        readonly property bool special: (modelData.workspace?.name ?? "").startsWith("special:")
+        readonly property string workspace: Hypr.trimWsName(modelData.workspace?.name ?? "")
+        readonly property bool special: Hypr.isSpecialWorkspace(modelData.workspace ?? null)
         readonly property string icon: Icons.getAppIcon(appClass, "image-missing")
         readonly property string search: `${title} ${appClass}`
 
@@ -67,13 +64,15 @@ Searcher {
         // Ctrl+X: bring this window to the workspace you are on.
         function moveHere(): void {
             const addr = `0x${modelData.address}`;
-            Hypr.dispatch(Hypr.usingLua ? `hl.dsp.window.move({ workspace = "${Hypr.activeWsId}", window = "address:${addr}", follow = false })` : `movetoworkspacesilent ${Hypr.activeWsId},address:${addr}`);
+            const ws = Hypr.focusedWorkspace?.name;
+            if (ws)
+                Hypr.dispatch(`hl.dsp.window.move({ workspace = ${Hypr.luaString(ws)}, window = "address:${addr}", follow = false })`);
         }
 
         // Ctrl+Q: close this window.
         function close(): void {
             const addr = `0x${modelData.address}`;
-            Hypr.dispatch(Hypr.usingLua ? `hl.dsp.window.close({ window = "address:${addr}" })` : `closewindow address:${addr}`);
+            Hypr.dispatch(`hl.dsp.window.close({ window = "address:${addr}" })`);
         }
 
         function onClicked(list: AppList): void {
@@ -81,7 +80,7 @@ Searcher {
             list.screenState.launcher = false;
             // Closing the launcher hands keyboard focus back to the previous window,
             // so focus the chosen one just after that (this also switches to its workspace).
-            const request = Hypr.usingLua ? `hl.dsp.focus({ window = "address:0x${modelData.address}" })` : `focuswindow address:0x${modelData.address}`;
+            const request = `hl.dsp.focus({ window = "address:0x${modelData.address}" })`;
             Quickshell.execDetached(["sh", "-c", "sleep 0.15; exec hyprctl dispatch \"$0\"", request]);
         }
     }
