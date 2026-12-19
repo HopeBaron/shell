@@ -131,12 +131,15 @@ Item {
                 return;
             }
 
-            // Windows list: Ctrl+X brings the highlighted window to this workspace, Ctrl+Q closes it.
-            if ((event.modifiers & Qt.ControlModifier) && list.currentList?.state === "windows" && (event.key === Qt.Key_X || event.key === Qt.Key_Q)) {
+            // Windows list: Ctrl+X brings the highlighted window to this workspace, Ctrl+Q closes it,
+            // Ctrl+I opens its window info panel.
+            if ((event.modifiers & Qt.ControlModifier) && list.currentList?.state === "windows" && (event.key === Qt.Key_X || event.key === Qt.Key_Q || event.key === Qt.Key_I)) {
                 const win = list.currentList.currentItem?.modelData;
                 if (win) {
                     if (event.key === Qt.Key_X)
                         win.moveHere();
+                    else if (event.key === Qt.Key_I)
+                        win.showInfo(list.currentList);
                     else
                         win.close();
                 }

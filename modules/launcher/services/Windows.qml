@@ -69,6 +69,15 @@ Searcher {
                 Hypr.dispatch(`hl.dsp.window.move({ workspace = ${Hypr.luaString(ws)}, window = "address:${addr}", follow = false })`);
         }
 
+        // Ctrl+I: close the launcher and open the window info panel for this window.
+        function showInfo(list: AppList): void {
+            const screen = list.screenState.modelData;
+            const client = modelData;
+            root.chosen = true;
+            list.screenState.launcher = false;
+            Qt.callLater(() => ShellState.componentsFor(screen)?.panels?.popouts?.showWindowInfo(client));
+        }
+
         // Ctrl+Q: close this window.
         function close(): void {
             const addr = `0x${modelData.address}`;

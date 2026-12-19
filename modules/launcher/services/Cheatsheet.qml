@@ -49,6 +49,13 @@ Searcher {
         },
         Key {
             section: "Core"
+            keys: "Ctrl+I (in windows)"
+            name: "Window info for the highlighted window"
+            run: "hl.dsp.global(\"caelestia:windows\")"
+            icon: "keyboard"
+        },
+        Key {
+            section: "Core"
             keys: "Super+T"
             name: "Terminal"
             run: "hl.dsp.exec_cmd(require(\"variables\").terminal)"

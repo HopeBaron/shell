@@ -30,6 +30,8 @@ Item {
     property real currentCenter
 
     property string detachedMode
+    // The window the detached window info shows; it stays on it even if focus moves.
+    property HyprlandToplevel winfoClient
     property string queuedMode
 
     // Dummy object so Tokens attached prop resolves to global config
@@ -47,6 +49,8 @@ Item {
     function detach(mode: string): void {
         setAnims(true);
         if (mode === "winfo") {
+            if (!winfoClient)
+                winfoClient = Hypr.activeToplevel;
             detachedMode = mode;
         } else {
             queuedMode = mode;
@@ -59,6 +63,14 @@ Item {
     function close(): void {
         hasCurrent = false;
         detachedMode = "";
+        winfoClient = null;
+    }
+
+    // Opens the window info panel for a given window (Ctrl+I in the launcher's windows mode).
+    function showWindowInfo(client: HyprlandToplevel): void {
+        hasCurrent = false;
+        winfoClient = client;
+        detach("winfo");
     }
 
     implicitWidth: nonAnimWidth
@@ -123,7 +135,7 @@ Item {
 
         sourceComponent: WindowInfo {
             screen: root.screen
-            client: Hypr.activeToplevel
+            client: root.winfoClient ?? Hypr.activeToplevel
         }
     }
 
