@@ -30,6 +30,23 @@ Singleton {
         return false;
     }
 
+    // Closing one at a time reassigns list per notif, re-running every binding on it each time,
+    // so drop all unlocked ones in a single assignment. Locked ones are removed on unlock.
+    function closeAll(notifs: list<NotifData>): void {
+        const targets = new Set(notifs);
+        if (targets.size === 0)
+            return;
+
+        list = list.filter(n => !targets.has(n) || n.locks.size > 0);
+        for (const n of targets) {
+            n.closed = true;
+            if (n.locks.size === 0) {
+                n.notification?.dismiss();
+                n.destroy();
+            }
+        }
+    }
+
     function shouldShowPopup(): bool {
         if (PersistentState.doNotDisturb || ShellState.anySidebarOpen())
             return false;
@@ -133,8 +150,7 @@ Singleton {
         name: "clearNotifs"
         description: "Clear all notifications"
         onPressed: {
-            for (const notif of root.list.slice())
-                notif.close();
+            root.closeAll(root.list);
         }
     }
 
@@ -150,8 +166,7 @@ Singleton {
 
     IpcHandler {
         function clear(): void {
-            for (const notif of root.list.slice())
-                notif.close();
+            root.closeAll(root.list);
         }
 
         function isDndEnabled(): bool {

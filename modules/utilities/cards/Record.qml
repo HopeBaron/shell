@@ -17,8 +17,7 @@ StyledRect {
     required property var props
     required property ScreenState screenState
     // A recording in progress always shows the recorder, whatever mode was picked
-    readonly property bool shotMode: root.props.captureMode === "shot" && !Recorder.running
-    property list<string> shotCommand
+    readonly property bool shotMode: Capture.mode === "shot" && !Recorder.running
     readonly property real nonAnimHeight: btnLayout.implicitHeight + listOrControls.implicitHeight + layout.spacing + layout.anchors.margins * 2
 
     implicitHeight: layout.implicitHeight + layout.anchors.margins * 2
@@ -30,19 +29,10 @@ StyledRect {
         service: Recorder
     }
 
-    // Lets the panel slide away first so it is not in the capture
-    Timer {
-        id: shotTimer
-
-        interval: Tokens.anim.durations.expressiveDefaultSpatial
-        onTriggered: Quickshell.execDetached(root.shotCommand)
-    }
-
-    function screenshot(args: list<string>): void {
+    function screenshot(mode: string): void {
         root.screenState.utilities = false;
         root.screenState.sidebar = false;
-        root.shotCommand = ["caelestia", "screenshot", ...args];
-        shotTimer.restart();
+        Capture.screenshot(mode, Tokens.anim.durations.expressiveDefaultSpatial);
     }
 
     ColumnLayout {
@@ -70,7 +60,7 @@ StyledRect {
                 StateLayer {
                     disabled: Recorder.running
                     color: Colours.palette.m3onSecondaryContainer
-                    onClicked: root.props.captureMode = root.shotMode ? "record" : "shot"
+                    onClicked: Capture.mode = root.shotMode ? "record" : "shot"
                 }
 
                 MaterialIcon {
@@ -98,7 +88,7 @@ StyledRect {
 
                 StyledText {
                     Layout.fillWidth: true
-                    text: Recorder.paused ? Tr.trCtx("Paused", "recorder state") : Recorder.running ? Tr.trCtx("Running...", "recorder state") : Tr.trCtx("Ready", "recorder state")
+                    text: root.shotMode ? (Capture.shotSave ? Tr.trCtx("Ready · saving", "screenshot state") : Tr.trCtx("Ready · clipboard", "screenshot state")) : Recorder.paused ? Tr.trCtx("Paused", "recorder state") : Recorder.running ? Tr.trCtx("Running...", "recorder state") : Tr.trCtx("Ready", "recorder state")
                     color: Colours.palette.m3onSurfaceVariant
                     font: Tokens.font.body.small
                     elide: Text.ElideRight
@@ -109,27 +99,30 @@ StyledRect {
             SplitButton {
                 visible: root.shotMode
 
-                active: menuItems.find(m => root.props.screenshotMode === m.icon + m.text) ?? menuItems[0]
-                menu.onItemSelected: item => root.props.screenshotMode = item.icon + item.text
+                active: menuItems.find(m => Capture.shotMode === m.value) ?? menuItems[0]
+                menu.onItemSelected: item => Capture.shotMode = item.value
 
                 menuItems: [
                     MenuItem {
                         icon: "screenshot_region"
                         text: Tr.tr("Screenshot region")
+                        value: "region"
                         activeText: Tr.trCtx("Region", "screenshot mode")
-                        onClicked: root.screenshot(["-r"])
+                        onClicked: root.screenshot("region")
                     },
                     MenuItem {
                         icon: "ac_unit"
                         text: Tr.tr("Screenshot region, frozen")
+                        value: "freeze"
                         activeText: Tr.trCtx("Freeze", "screenshot mode")
-                        onClicked: root.screenshot(["-r", "-f"])
+                        onClicked: root.screenshot("freeze")
                     },
                     MenuItem {
                         icon: "fullscreen"
                         text: Tr.tr("Screenshot fullscreen")
+                        value: "full"
                         activeText: Tr.trCtx("Fullscreen", "screenshot mode")
-                        onClicked: root.screenshot([])
+                        onClicked: root.screenshot("full")
                     }
                 ]
             }
@@ -138,31 +131,35 @@ StyledRect {
                 visible: !root.shotMode
                 disabled: Recorder.running
 
-                active: menuItems.find(m => root.props.recordingMode === m.icon + m.text) ?? menuItems[0]
-                menu.onItemSelected: item => root.props.recordingMode = item.icon + item.text
+                active: menuItems.find(m => Capture.recordMode === m.value) ?? menuItems[0]
+                menu.onItemSelected: item => Capture.recordMode = item.value
 
                 menuItems: [
                     MenuItem {
                         icon: "fullscreen"
                         text: Tr.tr("Record fullscreen")
+                        value: "full"
                         activeText: Tr.trCtx("Fullscreen", "recording mode")
                         onClicked: Recorder.start()
                     },
                     MenuItem {
                         icon: "screenshot_region"
                         text: Tr.tr("Record region")
+                        value: "region"
                         activeText: Tr.trCtx("Region", "recording mode")
                         onClicked: Recorder.start(["-r"])
                     },
                     MenuItem {
                         icon: "select_to_speak"
                         text: Tr.tr("Record fullscreen with sound")
+                        value: "fullSound"
                         activeText: Tr.trCtx("Fullscreen", "recording mode")
                         onClicked: Recorder.start(["-s"])
                     },
                     MenuItem {
                         icon: "volume_up"
                         text: Tr.tr("Record region with sound")
+                        value: "regionSound"
                         activeText: Tr.trCtx("Region", "recording mode")
                         onClicked: Recorder.start(["-sr"])
                     }

@@ -312,7 +312,7 @@ Searcher {
             section: "Capture / Clipboard / Media"
             keys: "Print"
             name: "Screenshot"
-            run: "hl.dsp.exec_cmd(\"caelestia screenshot\")"
+            run: "hl.dsp.exec_cmd(\"qs -c caelestia ipc call picker openLast || caelestia screenshot\")"
             icon: "screenshot_region"
         },
         Key {

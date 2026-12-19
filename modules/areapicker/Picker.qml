@@ -9,6 +9,7 @@ import Caelestia.I18n
 import qs.components
 import qs.components.effects
 import qs.services
+import qs.utils
 
 MouseArea {
     id: root
@@ -85,6 +86,10 @@ MouseArea {
             if (root.loader.clipboardOnly) {
                 Quickshell.execDetached(["sh", "-c", "wl-copy --type image/png < " + path]);
                 Quickshell.execDetached(["notify-send", "-a", "caelestia-cli", "-i", path, Tr.tr("Screenshot taken"), Tr.tr("Screenshot copied to clipboard")]);
+            } else if (root.loader.saveToFile) {
+                const dest = `${Paths.screenshotsdir}/screenshot_${Qt.formatDateTime(new Date(), "yyyyMMdd_HH-mm-ss")}.png`;
+                Quickshell.execDetached(["sh", "-c", 'mkdir -p "$(dirname "$2")" && cp "$1" "$2" && wl-copy --type image/png < "$2"', "sh", path, dest]);
+                Quickshell.execDetached(["notify-send", "-a", "caelestia-cli", "-i", dest, Tr.tr("Screenshot saved"), dest]);
             } else {
                 Quickshell.execDetached(["swappy", "-f", path]);
             }

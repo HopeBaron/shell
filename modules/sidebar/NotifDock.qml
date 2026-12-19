@@ -158,16 +158,7 @@ Item {
                 return;
             }
 
-            const appName = first.appName;
-            let cleared = 0;
-            for (const n of Notifs.notClosed.filter(n => n.appName === appName)) {
-                n.close();
-                cleared++;
-                if (cleared > 30) {
-                    interval = 5;
-                    return;
-                }
-            }
+            Notifs.closeAll(Notifs.notClosed.filter(n => n.appName === first.appName));
         }
     }
 

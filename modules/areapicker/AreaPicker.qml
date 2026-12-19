@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Caelestia.Services
 import qs.components.containers
 import qs.components.misc
 import qs.services
@@ -14,6 +15,7 @@ Scope {
         property bool freeze
         property bool closing
         property bool clipboardOnly
+        property bool saveToFile
 
         Variants {
             model: Screens.screens
@@ -52,6 +54,7 @@ Scope {
             root.freeze = false;
             root.closing = false;
             root.clipboardOnly = false;
+            root.saveToFile = false;
             root.activeAsync = true;
         }
 
@@ -59,6 +62,7 @@ Scope {
             root.freeze = true;
             root.closing = false;
             root.clipboardOnly = false;
+            root.saveToFile = false;
             root.activeAsync = true;
         }
 
@@ -66,6 +70,7 @@ Scope {
             root.freeze = false;
             root.closing = false;
             root.clipboardOnly = true;
+            root.saveToFile = false;
             root.activeAsync = true;
         }
 
@@ -73,7 +78,29 @@ Scope {
             root.freeze = true;
             root.closing = false;
             root.clipboardOnly = true;
+            root.saveToFile = false;
             root.activeAsync = true;
+        }
+
+        function openSave(): void {
+            root.freeze = false;
+            root.closing = false;
+            root.clipboardOnly = false;
+            root.saveToFile = true;
+            root.activeAsync = true;
+        }
+
+        function openFreezeSave(): void {
+            root.freeze = true;
+            root.closing = false;
+            root.clipboardOnly = false;
+            root.saveToFile = true;
+            root.activeAsync = true;
+        }
+
+        // The mode last used in the capture card. The picker can't show over the lock screen.
+        function openLast(): void {
+            Capture.screenshot(SessionManager.locked ? "full" : Capture.shotMode);
         }
 
         target: "picker"
@@ -88,6 +115,7 @@ Scope {
             root.freeze = false;
             root.closing = false;
             root.clipboardOnly = false;
+            root.saveToFile = false;
             root.activeAsync = true;
         }
     }
@@ -101,6 +129,7 @@ Scope {
             root.freeze = true;
             root.closing = false;
             root.clipboardOnly = false;
+            root.saveToFile = false;
             root.activeAsync = true;
         }
     }
@@ -114,6 +143,7 @@ Scope {
             root.freeze = false;
             root.closing = false;
             root.clipboardOnly = true;
+            root.saveToFile = false;
             root.activeAsync = true;
         }
     }
@@ -127,6 +157,7 @@ Scope {
             root.freeze = true;
             root.closing = false;
             root.clipboardOnly = true;
+            root.saveToFile = false;
             root.activeAsync = true;
         }
     }

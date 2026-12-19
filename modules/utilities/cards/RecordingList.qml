@@ -45,6 +45,21 @@ ColumnLayout {
             }
 
             IconButton {
+                visible: root.screenshots
+
+                isRound: true
+                isToggle: true
+                checked: Capture.shotSave
+                icon: "save"
+                type: IconButton.Tonal
+                padding: Tokens.padding.extraSmall / 2 // same size as the expander (Text type)
+                onClicked: {
+                    Capture.shotSave = !Capture.shotSave;
+                    internalChecked = Capture.shotSave;
+                }
+            }
+
+            IconButton {
                 icon: root.props.recordingListExpanded ? "unfold_less" : "unfold_more"
                 type: IconButton.Text
                 label.animate: true
